@@ -1,0 +1,56 @@
+{
+  "gates": {
+    "1_load_models": {
+      "ok": true,
+      "models": [
+        "qwen4"
+      ]
+    },
+    "2_chat_short": {
+      "ok": true,
+      "finish_reason": "stop",
+      "content": "Hello, how are you?"
+    },
+    "3_reasoning": {
+      "ok": true,
+      "finish_reason": "stop",
+      "reasoning_chars": 97,
+      "content": "## Solution\n\n**Step 1: Multiply 37 \u00d7 43**\n\nBreak it apart:\n- 37 \u00d7 40 = 1,480\n- 37 \u00d7 3 = 111\n- 1,480 + 111 = **1,591**\n\n**Step 2: Add 19**\n\n- 1,591 + 19 = **1,610**\n\n## Final Answer\n\n**1610**"
+    },
+    "4_tools_roundtrip": {
+      "ok": true,
+      "tool_call": {
+        "name": "get_rack_telemetry",
+        "arguments": "{\"rack_id\": \"R-17\"}"
+      },
+      "final_content": "Rack R-17 is currently at **23.4 \u00b0C** (with power draw at 8.7 kW)."
+    },
+    "5_concurrent_long_soak": {
+      "ok": true,
+      "wall_seconds": 32.35,
+      "total_prompt_tokens": 261082,
+      "streams": [
+        {
+          "stream": 0,
+          "prompt_tokens": 130587,
+          "completion_tokens": 101,
+          "finish_reason": "stop",
+          "needle_expected": "KITE-900-754401",
+          "needle_hit": true,
+          "seconds": 32.05,
+          "content_head": "KITE-900-754401\n\nLighthouses use Fresnel lenses because their concentric stepped rings of prismatic glass bend and concentrate light into a single powerful beam while remaining far thinner and lighter"
+        },
+        {
+          "stream": 1,
+          "prompt_tokens": 130495,
+          "completion_tokens": 123,
+          "finish_reason": "stop",
+          "needle_expected": "KITE-901-552166",
+          "needle_hit": true,
+          "seconds": 32.31,
+          "content_head": "KITE-901-552166\n\nLighthouses use Fresnel lenses because the design replaces a thick, heavy curved lens with a series of concentric stepped prismatic rings, which dramatically reduces the glass volume "
+        }
+      ]
+    }
+  }
+}

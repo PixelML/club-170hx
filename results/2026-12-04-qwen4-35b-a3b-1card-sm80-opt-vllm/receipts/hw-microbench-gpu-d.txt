@@ -1,0 +1,220 @@
+=== NVIDIA-SMI ===
+Fri Dec  4 02:42:01 2026
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA Graphics Device         On  |   00000000:01:00.0 Off |                  N/A |
+| N/A   48C    P0             39W /  140W |       0MiB /  65536MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+name, pci.bus_id, driver_version, pstate, power.draw [W], power.limit [W], clocks.current.sm [MHz], clocks.max.sm [MHz], clocks.current.memory [MHz], clocks.max.memory [MHz], memory.total [MiB], memory.used [MiB]
+NVIDIA Graphics Device, 00000000:01:00.0, 580.178.04, P0, 43.97 W, 140.00 W, 1095 MHz, 1410 MHz, 1728 MHz, 1458 MHz, 65536 MiB, 0 MiB
+
+=== VERSIONS ===
+python: Python 3.14.10
+torch: 2.14.0+cu132 cuda: 13.2
+vllm: 0.1.dev26393+gf247de72b (0, 1, 'dev26393', 'gf247de72b')
+humming: /usr/local/lib/python3.14/dist-packages/humming/__init__.py
+nvcc: Build cuda_13.2.r13.2/compiler.37953736_0
+
+HBM D2D copy bandwidth (GB/s): median=1600.12 samples=[1601.06, 1599.26, 1599.44, 1600.12, 1600.41] clocks=143.02 W, 1380 MHz, 1728 MHz, 51
+GEMM bf16 4096^3: 162.87 TFLOPS | 71.70 W, 945 MHz, 1728 MHz, 53
+GEMM bf16 8192^3: 111.71 TFLOPS | 142.05 W, 1200 MHz, 1728 MHz, 53
+GEMM fp16 4096^3: 152.48 TFLOPS | 163.37 W, 870 MHz, 1728 MHz, 53
+GEMM fp16 8192^3: 89.98 TFLOPS | 142.00 W, 915 MHz, 1728 MHz, 53
+
+=== VLLM QWEN4 FILES ===
+  /usr/local/lib/python3.14/dist-packages/vllm/renderers/qwen4.py
+  /usr/local/lib/python3.14/dist-packages/vllm/renderers/__pycache__/qwen4.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/parser/qwen4.py
+  /usr/local/lib/python3.14/dist-packages/vllm/parser/ripple.py
+  /usr/local/lib/python3.14/dist-packages/vllm/parser/__pycache__/qwen4.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/parser/__pycache__/ripple.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/config/engram.py
+  /usr/local/lib/python3.14/dist-packages/vllm/config/__pycache__/engram.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/watermarking/gpu_sampler.py
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/watermarking/__pycache__/gpu_sampler.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/worker/cpu/sampler.py
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/worker/cpu/__pycache__/sampler.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/rejection_sampler_utils.py
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/rejection_sampler.py
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/__pycache__/rejection_sampler.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/__pycache__/rejection_sampler_utils.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/sample/sampler.py
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/sample/__pycache__/sampler.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/sample/ops/topk_topp_sampler.py
+  /usr/local/lib/python3.14/dist-packages/vllm/v1/sample/ops/__pycache__/topk_topp_sampler.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/tool_parsers/ripple_engine_tool_parser.py
+  /usr/local/lib/python3.14/dist-packages/vllm/tool_parsers/qwen4_engine_tool_parser.py
+  /usr/local/lib/python3.14/dist-packages/vllm/tool_parsers/__pycache__/ripple_engine_tool_parser.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/tool_parsers/__pycache__/qwen4_engine_tool_parser.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/reasoning/qwen4_engine_reasoning_parser.py
+  /usr/local/lib/python3.14/dist-packages/vllm/reasoning/ripple_engine_reasoning_parser.py
+  /usr/local/lib/python3.14/dist-packages/vllm/reasoning/__pycache__/ripple_engine_reasoning_parser.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/reasoning/__pycache__/qwen4_engine_reasoning_parser.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/host_tensor_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/host/rank_k_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/host/gemm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/host/rank_2k_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/host/symm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/host/gemm_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/host/trmm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/device/gemm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/device/rank_2k_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/tools/util/include/cutlass/util/reference/device/gemm_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/array_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/tensor_ref_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/tensor_view_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/warp/fragment_iterator_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/warp/fragment_iterator_gaussian_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/thread/linear_combination_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/collective/sm100_epilogue_planar_complex_tma_warpspecialized.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/collective/sm100_epilogue_array_planar_complex_nosmem.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/collective/sm100_epilogue_array_planar_complex_tma_warpspecialized.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/threadblock/epilogue_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/threadblock/default_epilogue_complex_tensor_op_blas3.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/threadblock/default_epilogue_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/epilogue/threadblock/default_epilogue_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/kernel/default_symm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/kernel/default_gemm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/kernel/default_rank_2k_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/kernel/default_gemm_planar_complex_universal.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/kernel/default_trmm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/kernel/gemm_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/kernel/default_rank_k_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/kernel/gemm_planar_complex_array.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/device/gemm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/warp/mma_complex_tensor_op_fast_f32.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/warp/default_mma_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/warp/mma_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/warp/mma_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/warp/mma_complex_tensor_op_tile_iterator_sm80.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/warp/tile_iterator_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/warp/mma_gaussian_complex_tensor_op_tile_iterator_sm80.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/warp/mma_gaussian_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/sm100_mma_warpspecialized_interleaved_complex_tf32.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/sm100_mma_warpspecialized_planar_complex.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/sm100_mma_array_warpspecialized_planar_complex.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/sm100_mma_array_warpspecialized_interleaved_complex_emulated.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/sm100_mma_array_warpspecialized_interleaved_complex_tf32.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/sm100_mma_warpspecialized_interleaved_complex_emulated.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/builders/sm100_planar_complex_umma_builder.inl
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/builders/sm100_interleaved_complex_umma_builder.inl
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/collective/builders/sm100_9xBF16_interleaved_complex_umma_builder.inl
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/default_multistage_mma_complex_core_sm80.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/default_multistage_mma_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/default_mma_planar_complex_pipelined.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/mma_planar_complex_pipelined.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/mma_planar_complex_multistage.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/mma_planar_complex_base.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/default_multistage_mma_complex_core.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/default_mma_planar_complex_multistage.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cutlass/gemm/threadblock/default_multistage_trmm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cute/int_tuple.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cute/algorithm/tuple_algorithms.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cute/numeric/complex.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cute/numeric/arithmetic_tuple.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cutlass/include/cute/container/tuple.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cute/example.py
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/fmha_sm100/cute/__pycache__/example.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/array_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/tensor_ref_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/tensor_view_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/epilogue/warp/fragment_iterator_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/epilogue/warp/fragment_iterator_gaussian_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/epilogue/thread/linear_combination_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/epilogue/threadblock/epilogue_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/epilogue/threadblock/default_epilogue_complex_tensor_op_blas3.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/epilogue/threadblock/default_epilogue_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/epilogue/threadblock/default_epilogue_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/kernel/default_symm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/kernel/default_gemm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/kernel/default_rank_2k_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/kernel/default_gemm_planar_complex_universal.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/kernel/default_trmm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/kernel/gemm_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/kernel/default_rank_k_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/kernel/gemm_planar_complex_array.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/device/gemm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/warp/mma_complex_tensor_op_fast_f32.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/warp/default_mma_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/warp/mma_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/warp/mma_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/warp/mma_complex_tensor_op_tile_iterator_sm80.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/warp/tile_iterator_planar_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/warp/mma_gaussian_complex_tensor_op_tile_iterator_sm80.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/warp/mma_gaussian_complex_tensor_op.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/default_multistage_mma_complex_core_sm80.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/default_multistage_mma_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/default_mma_planar_complex_pipelined.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/mma_planar_complex_pipelined.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/mma_planar_complex_multistage.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/mma_planar_complex_base.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/default_multistage_mma_complex_core.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/default_mma_planar_complex_multistage.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cutlass/gemm/threadblock/default_multistage_trmm_complex.h
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cute/int_tuple.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cute/algorithm/tuple_algorithms.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cute/numeric/complex.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cute/numeric/arithmetic_tuple.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/third_party/deep_gemm/include/cute/container/tuple.hpp
+  /usr/local/lib/python3.14/dist-packages/vllm/models/hy_v4_flash/common/engram.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/hy_v4_flash/common/engram_ops.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/hy_v4_flash/common/__pycache__/engram_ops.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/hy_v4_flash/common/__pycache__/engram.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/ple.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/ngram_embedding.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/ops/ple.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/ops/__pycache__/ple.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/__pycache__/ngram_embedding.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/common/__pycache__/ple.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ple_layer.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ngram_embedding.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/__pycache__/ngram_embedding.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/__pycache__/ple_layer.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/amd/ple_layer.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/amd/__pycache__/ple_layer.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/common/engram.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/common/__pycache__/engram.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/ops/engram_fabric_table.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/ops/engram_peer.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/ops/engram_pool.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/ops/__pycache__/engram_fabric_table.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/ops/__pycache__/engram_peer.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/nvidia/ops/__pycache__/engram_pool.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/amd/engram.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/amd/ops/engram_host_table.py
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/amd/ops/__pycache__/engram_host_table.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/models/deepseek_v41/amd/__pycache__/engram.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/resampler.py
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/__pycache__/resampler.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/warmup/watermark_sample_warmup.py
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/warmup/qwen4_exp_qsa_warmup.py
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/warmup/__pycache__/qwen4_exp_qsa_warmup.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/warmup/__pycache__/watermark_sample_warmup.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/diffusion_gemma_sampler.py
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/longcat_flash_ngram.py
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/__pycache__/diffusion_gemma_sampler.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/__pycache__/longcat_flash_ngram.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/example_hidden_states_connector.py
+  /usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/example_connector.py
+  /usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/simple_cpu_offload_connector.py
+  /usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/__pycache__/simple_cpu_offload_connector.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/__pycache__/example_hidden_states_connector.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/distributed/kv_transfer/kv_connector/v1/__pycache__/example_connector.cpython-314.pyc
+  /usr/local/lib/python3.14/dist-packages/vllm/distributed/ec_transfer/ec_connector/example_connector.py
+  /usr/local/lib/python3.14/dist-packages/vllm/distributed/ec_transfer/ec_connector/__pycache__/example_connector.cpython-314.pyc
