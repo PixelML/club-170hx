@@ -82,8 +82,10 @@ SCOREBOARD_TABLE = f"""| Metric (`262,144` ctx, `140 W` cap) | `llama.cpp b12973
 | **Startup to `/health`** (`s`) | `{llama_row['startup_s']:.2f}` | `{base_row['startup_s']:.2f}` (cold) | **`{best_row['startup_s']:.2f}`** (warm JIT) | **`-{(1 - best_row['startup_s']/base_row['startup_s'])*100:.1f}%` vs cold** |
 | **`GSM8K-50` / `GSM8K-100`** | `{llama['gsm']['gsm8k_50']}` / — | `{vbase['gsm']['gsm8k_50']}` / `{vbase['gsm']['gsm8k_100']}` | **`{vbest['gsm']['gsm8k_50']}` / `{vbest['gsm']['gsm8k_100']}`** | Zero accuracy loss |
 | **Multimodal Sanity** (1 image + 1 video) | `PASS / PASS` | `PASS / PASS` | **`PASS / PASS`** | Verified |
-| **KV Cache @ `262K` (`1M-ctx` FP8 Fit)** | `262,144` (`1.00x`) | `622,333` (`2.37x`) | **`{best_row['kv_cache_tokens']:,}` BF16 (`{fit1m['kv_cache_tokens']:,}` FP8 = `{fit1m['max_concurrency_at_1m']}x @ 1M`)** | **`1,048,576` single-card PASS** |
-| **Peak VRAM / Power / Active Clocks** | `{llama_row['vram_peak_gib']:.2f} GiB` / `140 W` | `{base_row['vram_peak_gib']:.2f} GiB` / `{base_row['power_peak_w']:.1f} W` | **`{best_row['vram_peak_gib']:.2f} GiB` / `{best_row['power_peak_w']:.1f} W`** (`1,395/1,728 MHz`) | `1,458 MHz` NVML max HBM |"""
+| **KV Cache @ `262K` (`1M-ctx` FP8 Fit)** | `262,144` (`1.00x`) | `622,333` (`2.37x`) | **`{best_row['kv_cache_tokens']:,}` BF16 (`{fit1m['kv_cache_tokens']:,}` FP8 = `{fit1m['max_concurrency_at_1m']}x @ 1M`)** | **`1,048,576` fit PASS** (separate FP8-KV config; KV allocation + boot only, needles tested to `231K`) |
+| **Peak VRAM / Power / Active Clocks** | `{llama_row['vram_peak_gib']:.2f} GiB` / `140 W` | `{base_row['vram_peak_gib']:.2f} GiB` / `{base_row['power_peak_w']:.1f} W` | **`{best_row['vram_peak_gib']:.2f} GiB` / `{best_row['power_peak_w']:.1f} W`** (`1,395/1,728 MHz`) | `1,458 MHz` NVML max HBM |
+
+Power: the limit is `nvidia-smi -pl 140` on every run. The values above are the measured peak board draw. The CMP 170HX draws above its set limit for short periods (vLLM peaks `163.7` / `166.2 W`); the `llama.cpp` peak was `140.0 W`."""
 
 readme_md = f"""# Qwen4-35B-A3B on 1× NVIDIA CMP 170HX (`sm_80`, 64 GiB, 140 W): `llama.cpp` vs `vLLM` SM80 `0-ULP` Optimization
 
@@ -113,6 +115,7 @@ Single-card characterization and single-variable A/B optimization of **`Qwen/Qwe
 - Primary NVFP4 checkpoint: `RadixArk/Qwen4-35B-A3B-NVFP4@{NVFP4_SHA}` (Apache-2.0)
 - Baseline GGUF checkpoint & engine: `unsloth/Qwen4-35B-A3B-GGUF@{GGUF_SHA}` (branch head `{GGUF_HEAD_SHA}`) on `ggml-org/llama.cpp` `b12973` (`{LLAMA_SHA}`)
 - Hardware & driver: NVIDIA CMP 170HX 64 GiB (`140 W` cap; `clocks.current.memory = 1,728 MHz`, `clocks.max.memory = 1,458 MHz` NVML; `clocks.current.sm = 1,380–1,410 MHz`, `clocks.max.sm = 1,410 MHz`), NVIDIA Driver `580.178.04`
+- Host setup (all runs): `nvidia-smi -pl 140`; guest NVIDIA driver `580.178.04` over host unlock `amoghmunikote/cmpunlocker@88e39ce67488796b2c6c716fe8f9b4e6e943a55e` + `PixelML/cmpunlocker@6ca4da72f078553d37089ee741cd128aa7804504` (74 SMs, HBM NDIV 64 = `1,728 MHz`; NVML still reports `1,458 MHz` max). No SM clock offset.
 
 {CREDITS_MD}
 """
@@ -189,6 +192,7 @@ Serve **`Qwen/Qwen4-35B-A3B`** (`RadixArk/Qwen4-35B-A3B-NVFP4@{NVFP4_SHA}`, Apac
     md_cell(f"""## Requirements & Configure
 
 - **GPU:** 1× NVIDIA CMP 170HX 64 GiB (`sm_80`, 74 SMs, `140 W` TDP; measured `1,600.12 GB/s` HBM2e copy bandwidth; `1,728 MHz` active HBM2e / `1,458 MHz` NVML reported max)
+- **Host setup:** `nvidia-smi -pl 140`; driver `580.178.04` over host unlock `amoghmunikote/cmpunlocker@88e39ce67488796b2c6c716fe8f9b4e6e943a55e` + `PixelML/cmpunlocker@6ca4da72f078553d37089ee741cd128aa7804504` (HBM NDIV 64 = `1,728 MHz`). Peak board draw overshoots the limit to `166.2 W`.
 - **Host RAM & Storage:** `>= 32 GiB` system RAM (`0 B` swap required when `--engram-config '{{"cpu_offload":false}}'` keeps the `20.48 GB` FP8 PLE table on GPU HBM2e), `>= 70 GB` disk for `RadixArk/Qwen4-35B-A3B-NVFP4` (`46.88 GB` across 11 shards) + `>= 20 GB` free headroom for persistent JIT caches
 - **Container (pinned digest):** `{VLLM_IMG}`
 - **SM80 Patch Commit:** `https://github.com/{SM80_REPO}.git` @ `{SM80_SHA}`"""),

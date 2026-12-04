@@ -23,8 +23,10 @@ Single-card characterization and single-variable A/B optimization of **`Qwen/Qwe
 | **Startup to `/health`** (`s`) | `73.12` | `440.27` (cold) | **`249.80`** (warm JIT) | **`-43.3%` vs cold** |
 | **`GSM8K-50` / `GSM8K-100`** | `50/50` / — | `50/50` / `98/100` | **`49/50` / `99/100`** | Zero accuracy loss |
 | **Multimodal Sanity** (1 image + 1 video) | `PASS / PASS` | `PASS / PASS` | **`PASS / PASS`** | Verified |
-| **KV Cache @ `262K` (`1M-ctx` FP8 Fit)** | `262,144` (`1.00x`) | `622,333` (`2.37x`) | **`500,274` BF16 (`1,165,316` FP8 = `1.11x @ 1M`)** | **`1,048,576` single-card PASS** |
+| **KV Cache @ `262K` (`1M-ctx` FP8 Fit)** | `262,144` (`1.00x`) | `622,333` (`2.37x`) | **`500,274` BF16 (`1,165,316` FP8 = `1.11x @ 1M`)** | **`1,048,576` fit PASS** (separate FP8-KV config; KV allocation + boot only, needles tested to `231K`) |
 | **Peak VRAM / Power / Active Clocks** | `58.78 GiB` / `140 W` | `58.56 GiB` / `163.7 W` | **`59.16 GiB` / `166.2 W`** (`1,395/1,728 MHz`) | `1,458 MHz` NVML max HBM |
+
+Power: the limit is `nvidia-smi -pl 140` on every run. The values above are the measured peak board draw. The CMP 170HX draws above its set limit for short periods (vLLM peaks `163.7` / `166.2 W`); the `llama.cpp` peak was `140.0 W`.
 
 ## Key Engineering Findings (Rounds 1–4)
 
@@ -42,6 +44,7 @@ Single-card characterization and single-variable A/B optimization of **`Qwen/Qwe
 - Primary NVFP4 checkpoint: `RadixArk/Qwen4-35B-A3B-NVFP4@7d83fac3c8f038eebf69d6373e332853fb5001a7` (Apache-2.0)
 - Baseline GGUF checkpoint & engine: `unsloth/Qwen4-35B-A3B-GGUF@742bc191ff171a5678cc369d5d82436612426e23` (branch head `85a51187d937d87d799be9a10fa30732ee31432c`) on `ggml-org/llama.cpp` `b12973` (`59b716523f1ba73be12a9f0f51eb4c072b7fa523`)
 - Hardware & driver: NVIDIA CMP 170HX 64 GiB (`140 W` cap; `clocks.current.memory = 1,728 MHz`, `clocks.max.memory = 1,458 MHz` NVML; `clocks.current.sm = 1,380–1,410 MHz`, `clocks.max.sm = 1,410 MHz`), NVIDIA Driver `580.178.04`
+- Host setup (all runs): `nvidia-smi -pl 140`; guest NVIDIA driver `580.178.04` over host unlock `amoghmunikote/cmpunlocker@88e39ce67488796b2c6c716fe8f9b4e6e943a55e` + `PixelML/cmpunlocker@6ca4da72f078553d37089ee741cd128aa7804504` (74 SMs, HBM NDIV 64 = `1,728 MHz`; NVML still reports `1,458 MHz` max). No SM clock offset.
 
 ## Credits
 
@@ -54,3 +57,4 @@ Single-card characterization and single-variable A/B optimization of **`Qwen/Qwe
 - **Andrej Karpathy** ([@karpathy](https://github.com/karpathy)) authored [autoresearch](https://github.com/karpathy/autoresearch) (MIT), structuring the single-variable keep/discard hill-climb ledger.
 - **0xSero** ([@0xSero](https://github.com/0xSero)) and **Sybil Solutions** ([@sybil-solutions](https://github.com/sybil-solutions)) authored [sybil-solutions/inference-optimisation-skill](https://github.com/sybil-solutions/inference-optimisation-skill) @ `fda968e7fc1996aa23c67139c755fe541c9d4be0` (MIT).
 - **OpenAI** authored the [GSM8K](https://huggingface.co/datasets/openai/gsm8k) benchmark dataset @ `e53f048856ff4f594e959d75785d2c2d37b678ee` (MIT).
+
