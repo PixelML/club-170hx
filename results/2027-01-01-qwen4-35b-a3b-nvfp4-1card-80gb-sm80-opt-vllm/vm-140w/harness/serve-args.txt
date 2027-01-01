@@ -1,0 +1,21 @@
+# Container: vllm/vllm-openai@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
+# Pod limits: 7 CPU, 36 GiB memory (request 20 GiB), 1 GPU, 8 GiB /dev/shm. Same cache environment as ../../harness/run-qwen4-nvfp4-80gb.sh
+ln -sfn /cache/humming_r9 /root/.humming
+bash /patches/install-sm80.sh
+exec vllm serve /model \
+  --served-model-name qwen4-35b-a3b qwen3.8-27b \
+  --host 0.0.0.0 --port 8000 \
+  --trust-remote-code \
+  --max-model-len 262144 \
+  --max-num-seqs 16 \
+  --max-num-batched-tokens 8192 \
+  --gpu-memory-utilization 0.93 \
+  --engram-config '{"cpu_offload":false}' \
+  --moe-backend humming \
+  --disable-flashinfer-autotune \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":2,"index_share_for_mtp_iteration":true}' \
+  --enable-prefix-caching \
+  --enable-auto-tool-choice \
+  --tool-call-parser qwen4 \
+  --reasoning-parser qwen4 \
+  --limit-mm-per-prompt '{"image":4,"video":1}'
