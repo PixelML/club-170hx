@@ -1,0 +1,48 @@
+# DeepSeek-V4.1-Flash-1214 (Official OOTB MXFP4+MXFP8) on 4× NVIDIA CMP 170HX (`sm_80`, 80 GiB, 180 W): `vLLM` SM80 Ablation Ladder
+
+![DeepSeek-V4.1-Flash-1214 OOTB 4-card CMP 170HX chart](../../assets/charts/2026-12-31-deepseek-v4.1-flash-1214-ootb-4card-tp4-sm80-opt-vllm.png)
+
+Notebook: [`notebooks/2026-12-31-deepseek-v4.1-flash-1214-ootb-4card-tp4-sm80-opt-vllm.ipynb`](../../notebooks/2026-12-31-deepseek-v4.1-flash-1214-ootb-4card-tp4-sm80-opt-vllm.ipynb)
+
+## Summary & Scoreboard
+
+Controlled single-stack ablation of the unmodified official **`deepseek-ai/DeepSeek-V4.1-Flash-1214`** checkpoint (`MXFP4` routed experts + `MXFP8` attention/shared/Engram, `48/48` shards, `~466 GiB`, revision `1589ebaad349c28fa53ee02584ff0b48c1728522`) on **4× VFI-unlocked NVIDIA CMP 170HX (`80 GiB` HBM2e × 4 = `320 GiB`, `sm_80`, `474` total SMs across 4 cards, `1,728 MHz` HBM2e / `NDIV=64`, `PCIe Gen3 ×16`, `180 W` cap)** with **PCIe P2P disabled (`NCCL_P2P_DISABLE=1`)**, using the official public `vllm/vllm-openai` container image pinned by digest plus source-only bind-mounted overlays under [`overlay/`](overlay/).
+
+| Arm | Key Change | Boot (s) | KV Cache (`65K` ctx) | `c=1` Struct / Code / Prose (`tok/s`) | `c=4` agg Struct / Code / Prose (`tok/s`) | `c=8` agg Struct / Code / Prose (`tok/s`) | Prefill 2K / 8K Cold → Warm (`tok/s`) | Smoke (`5/5`) | `qcmp` vs Arm 0 |
+|---|---|---:|---|---:|---:|---:|---|---|---|
+| **Arm 0** (`arm0-baseline`) | `PIECEWISE`, `ASYNC=0`, `max_seqs=4`, disk Engram | 496 | `344,245` (`5.25×`) | `15.09 / 10.98 / 15.63` | `47.66 / 45.01 / 33.08` | — | `121 / 138` → — | `5/5` | ref |
+| **Arm 1** (`arm1-graphs`) | + `FULL_DECODE_ONLY [1,2,4,8]` + `--async-scheduling` + `cudaLaunchHostFunc` Engram v1 | 424 | `374,290` (`5.71×`) | `21.94 / 23.90 / 24.03` | `57.42 / 46.16 / 35.98` | — | `120 / 136` → — | `5/5` | `5/12` (`0.0121`) |
+| **Arm 2** (`arm2-triton`) | + `VLLM_SM80_FAST_OPS=1` (fused Triton norms/SiLU/`moe_sum`, CUDA `moe_align`, CuTe `decode_topk`) | 408 | `394,622` (`6.02×`) | `23.84 / 27.14 / 20.73` | `71.55 / 56.95 / 28.06` | — | `106 / 132` → — | `5/5` | `5/12` (`0.0267`) |
+| **Arm 3** (`arm3-hostar`) | + `VLLM_HOST_ALLREDUCE=1` (1-hop host-shm AR, P2P off; graph mem `0.21→0.14 GiB`) | 435 | `396,211` (`6.05×`) | `23.67 / 27.45 / 20.33` | `69.82 / 52.85 / 31.06` | — | `119 / 133` → — | `5/5` | `6/12` (`0.0347`) |
+| **Arm 4** (`arm4-engram`) | + `VLLM_DSV41_ENGRAM_HOTCACHE=1` (`2^22` slots/table = `~8.5 GiB` RAM) + v2 parallel `pread` + `POSIX_FADV_RANDOM` + 64T offset-sorted prefill | 439 | `396,211` (`6.05×`) | `94.63 / 94.69 / 43.41` | `262.34 / 184.37 / 124.54` | `441.2 / 312.0 / 215.8` | `116 / 155` → **`1,671 / 2,261`** | `5/5` | `6/12` (`0.0346`; **`12/12` vs Arm 3**) |
+| **Arm 5** (`arm5-dspark-nogemv`) | + Official OOTB `DSpark k=5` (Triton `sm80_topk_hash_softplus_sqrt` + FULL DSpark CUDA graphs + `DISABLE_GEMV_PACK=1`) | 535 | `159,829` (`2.44×`) | **`310.57 / 225.85 / 40.23`** | **`587.97 / 248.46 / 100.09`** | **`790.6 / 381.2 / 149.6`** | `126 / 158` → **`1,542 / 2,431`** | `5/5` | `6/12` (`0.0335`) |
+| **Arm 5b** (`arm5b-dspark-nvfp4head`, negative) | Arm 5 + `draft_lm_head_quantization: "nvfp4"` (`GPU_UTIL=0.99`) | FAIL (413s) | — | — | — | — | — | — | `cudaErrorNoKernelImageForDevice` (`MarlinNvFp4LinearKernel` lacks `sm_80` cubin) |
+
+## Key Engineering Findings
+
+1. **CUDA-Graph-Safe Disk Engram via `cudaLaunchHostFunc` (`overlay/sm80_engram_hostcb.py`):** Upstream `engram.py` uses `@eager_break_during_capture`, which intentionally no-ops under `CUDAGraphMode.FULL`, failing graph capture with `RuntimeError: Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned`. Pre-allocating pinned staging buffers during eager warmup and scheduling disk lookups via `cudaLaunchHostFunc` unlocks monolithic `FULL_DECODE_ONLY` graphs (`[1, 2, 4, 8]`) with `--async-scheduling` (`+45–118%` in Arm 1, `0.0000` `|Δlogprob|` on all prompts `>8` tokens).
+2. **Root Cause of `27.5%` GPU Util in Arms 0–3 — ZFS `recordsize=1M` `4,096×` Read Amplification:** Measuring `nvme/models` showed `recordsize=1M, compression=lz4`. Each `256 B` random Engram `pread()` read and LZ4-decompressed an entire `1 MiB` ZFS record (`4,096×` read amp). Adding a C++ RAM hot-cache (`2^22` slots/table ≈ `8.5 GiB` across 4 TP ranks) + parallel decode `pread` + `POSIX_FADV_RANDOM` + 64-thread offset-sorted eager `pread` drove Arm 4 from `23.7 / 27.5` → **`94.63 / 94.69 tok/s` `c=1`**, `c=4` from `69.8 / 52.9` → **`262.3 / 184.4 tok/s`**, and warm 8K prefill from `155` → **`2,261 tok/s` (`14.6×`)**, with **`12/12` bit-exact agreement** against Arm 3 (`mean |Δlogprob| = 0.0010`). Moving Engram shards onto a `recordsize=4K, compression=off` ZFS dataset (or evictable RAM `mmap`) eliminates the remaining cold-miss prose stall (`68.1 ms/step` vs `19.1–20.5 ms/step` on hotcache-warm structured/coding).
+3. **Enabling Official OOTB `DSpark k=5` on Ampere (`sm_80`):** Auditing `_moe_C_stable_libtorch.abi3.so` with `cuobjdump` revealed that `sm_80` cubins were compiled only for `marlin_moe_wna16::Marlin` (`541` kernels), omitting `_moe_C.topk_softplus_sqrt` (`3,265` kernels). While the target model (`E=384, k=6`) used Triton `dsv4_topk`, DSpark (`E=128, k=3`) fell through to `_moe_C.topk_softplus_sqrt` and crashed with `cudaErrorNoKernelImageForDevice`. Replacing that fallback with Triton `sm80_topk_hash_softplus_sqrt` (`5.96e-8` max diff vs PyTorch FP32 reference) unlocked full OOTB `DSpark k=5` with FULL target + FULL DSpark CUDA graphs (`0.44 GiB` graph memory): **`310.57 tok/s`** structured (`5.00/5.00` accepted) and **`225.85 tok/s`** coding (`3.73/5.00`, `74.6%` accepted) at `c=1`, scaling to **`790.62 tok/s`** structured and **`381.23 tok/s`** coding aggregate at `c=8`.
+4. **Negative Result Kept — `draft_lm_head_quantization: "nvfp4"` (Arm 5b):** Attempting to quantize the DSpark draft `lm_head` to `nvfp4` selects `MarlinNvFp4LinearKernel`, which fails during `profile_run` with `torch.AcceleratorError: CUDA error: no kernel image is available for execution on the device` on `sm_80` in this container image.
+5. **Why `ashhart/TensorFold` Was Not Applied to OOTB Weights:** Auditing `ashhart/TensorFold`'s release engine (`kernels_release.zig`) confirms the OOTB path targets `sm_121a` (Blackwell), whereas the `sm_80` path (`tf-dsv41`) consumes EXL3/FITQ quantized packs (e.g., Morrowmake's `FITQ2-2.60bpw`, benchmarked separately once BAR1 P2P is enabled). For lossless OOTB weights with native P2P + ViT vision on 4× CMP 170HX, `ZackO2o/MoNaiZi-170HX` is queued for our post-P2P follow-up.
+
+## Reproducibility Pins
+
+- **Container image:** `vllm/vllm-openai@sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e` (`vllm/vllm-openai:inkling-2-mini`, `vLLM 0.1.dev25855+g7cb5dae22`, Python `3.14`, Apache-2.0)
+- **Model checkpoint:** `deepseek-ai/DeepSeek-V4.1-Flash-1214` @ `1589ebaad349c28fa53ee02584ff0b48c1728522` (MIT; official unmodified MXFP4+MXFP8, `48/48` safetensors shards, `~466 GiB`)
+- **Overlay source:** committed directly in [`overlay/`](overlay/) (Apache-2.0; includes `dsv41_host_shm_all_reduce.py` from `Morrowmake/vllm-cmp170hx@18305948acba3f4c4d912cdd56f2202d2ebd94e8`)
+- **Hardware & driver:** 4× VFI-unlocked NVIDIA CMP 170HX (`81,920 MiB` HBM2e × 4 = `320 GiB`, `sm_80`, `474` total SMs, `PCIe Gen3 ×16`, `1,728 MHz` HBM2e / `NDIV=64`, `180 W` cap), NVIDIA Driver `615.71.09`, Linux kernel `7.0.2-6-pve`, `NCCL_P2P_DISABLE=1`
+- **Host setup commands:**
+  - `nvidia-smi -pm 1 && nvidia-smi -pl 180`
+  - VFI `80 GiB` + SM/PCIe unlock per `darkmaniac7/cmp170hx-8gb-vfi-tools` + HBM `NDIV=64` (`1,728 MHz`) via `cachenetics/170tune` / `PixelML/cmpunlocker@6ca4da72f078553d37089ee741cd128aa7804504`
+
+## Credits
+
+- **DeepSeek AI** ([@deepseek-ai](https://github.com/deepseek-ai)) authored [DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (`1589ebaad349c28fa53ee02584ff0b48c1728522`, MIT), including its Engram memory tables and native DSpark speculator.
+- **vLLM Team** ([@vllm-project](https://github.com/vllm-project)) authored vLLM and container `vllm/vllm-openai@sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e` (Apache-2.0).
+- **Morrowmake** ([@Morrowmake](https://github.com/Morrowmake)) authored `host_shm_all_reduce.py` in [Morrowmake/vllm-cmp170hx](https://github.com/Morrowmake/vllm-cmp170hx) (`18305948acba3f4c4d912cdd56f2202d2ebd94e8`, Apache-2.0) and [DeepSeek-V4.1-Flash-1214-4x170HX-FITQ2-TensorFold](https://github.com/Morrowmake/DeepSeek-V4.1-Flash-1214-4x170HX-FITQ2-TensorFold).
+- **Curtis White** ([@CurtisAccelerate](https://github.com/CurtisAccelerate)) authored the DeepSeek-V4.1 host-shm all-reduce cherry-pick in [DeepSeekv41-Flash-EXL3-TC-MoE](https://github.com/CurtisAccelerate/DeepSeekv41-Flash-EXL3-TC-MoE) (`cd83ade14c43a42babad39895d75bdd0e3453d49`, Apache-2.0).
+- **Amogh Munikote** ([@amoghmunikote](https://github.com/amoghmunikote)) authored [cmpunlocker](https://github.com/amoghmunikote/cmpunlocker) (`88e39ce67488796b2c6c716fe8f9b4e6e943a55e`).
+- **Cachenetics** ([@cachenetics](https://github.com/cachenetics)) authored `170tune` (HBM2e NDIV clock control).
+- **darkmaniac7** ([@darkmaniac7](https://github.com/darkmaniac7)) authored [cmp170hx-8gb-vfi-tools](https://github.com/darkmaniac7/cmp170hx-8gb-vfi-tools) (VFI 80 GiB / SM / PCIe Gen3–4 unlock).
+- **ZackO2o** ([@ZackO2o](https://github.com/ZackO2o)) authored [MoNaiZi-170HX](https://github.com/ZackO2o/MoNaiZi-170HX) (MITNC-1.0), referenced for the post-P2P native Rust/CUDA lossless comparison.

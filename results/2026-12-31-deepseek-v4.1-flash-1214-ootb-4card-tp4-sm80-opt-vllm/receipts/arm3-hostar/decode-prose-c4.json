@@ -1,0 +1,307 @@
+{
+  "phase": "prose-c4",
+  "health_code": 200,
+  "health_body": "",
+  "runs": [
+    {
+      "concurrency": 4,
+      "parts": [
+        {
+          "http": 200,
+          "ttft_s": 0.5028483859969128,
+          "wall_s": 33.48006948999682,
+          "decode_s": 32.97722110399991,
+          "tok_s": 7.732610312912942,
+          "delivered_tok_s": 7.646340162958374,
+          "completion_tokens": 256,
+          "prompt_tokens": 32,
+          "finish_reason": "length",
+          "nan": false,
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array of \"buckets\" (or \"slots\"). Each key-value pair ",
+          "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array of \"buckets\" (or \"slots\"). Each key-value pair is stored at an index computed from the key itself, so you can find it later without searching.\n\nThe two essential operations are:\n\n- **`put(key, value)`** \u2014 insert or update\n- **`get(key)`** \u2014 retrieve the value for a key\n\nBoth rely on a **hash function** that converts a key into an integer, which is then mapped to an array index.\n\n---\n\n## 2. The Hash Function\n\nA hash function `h(key)` takes an arbitrary key (string, integer, object) and produces an integer. A good hash function has these properties:\n\n1. **Deterministic** \u2014 same key always produces the same hash.\n2. **Uniform distribution** \u2014 keys spread evenly across the output range, minimizing collisions.\n3. **Fast to compute**",
+          "text_len": 1090,
+          "usage": {
+            "prompt_tokens": 32,
+            "total_tokens": 288,
+            "completion_tokens": 256,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "http": 200,
+          "ttft_s": 1.1082884619972901,
+          "wall_s": 33.71681538499979,
+          "decode_s": 32.6085269230025,
+          "tok_s": 7.820040463714401,
+          "delivered_tok_s": 7.592650642619449,
+          "completion_tokens": 256,
+          "prompt_tokens": 32,
+          "finish_reason": "length",
+          "nan": false,
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average O(1) lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Components\n\nA hash map consists of three essential parts:\n\n1. **An array (bucket array)** \u2014 a contiguous",
+          "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average O(1) lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Components\n\nA hash map consists of three essential parts:\n\n1. **An array (bucket array)** \u2014 a contiguous block of memory with slots indexed `0` to `capacity - 1`.\n2. **A hash function** \u2014 converts a key into an integer, which is then mapped to an array index.\n3. **A collision resolution strategy** \u2014 handles the case where two keys map to the same index.\n\nEach slot in the array typically holds either:\n- A single key-value entry (open addressing), or\n- A reference to a linked list / tree of entries (separate chaining).\n\n---\n\n## 2. The Hash Function\n\nThe hash function takes a key and produces an integer hash code. A good hash function must be:\n\n- **Deterministic** \u2014 the same key always produces the same hash.\n- **Uniform** \u2014 distributes keys evenly across the array to minimize collisions.\n- **Fast** \u2014",
+          "text_len": 1105,
+          "usage": {
+            "prompt_tokens": 32,
+            "total_tokens": 288,
+            "completion_tokens": 256,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "http": 200,
+          "ttft_s": 1.108303410001099,
+          "wall_s": 33.71801869599949,
+          "decode_s": 32.60971528599839,
+          "tok_s": 7.819755485859429,
+          "delivered_tok_s": 7.5923796800781,
+          "completion_tokens": 256,
+          "prompt_tokens": 32,
+          "finish_reason": "length",
+          "nan": false,
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array (often called the **bucket array** or **table**",
+          "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array (often called the **bucket array** or **table**) of fixed size `m`. Each key-value pair is stored at an index computed from the key itself:\n\n```\nindex = hash(key) % m\n```\n\nThe goal: given a key, compute its index in O(1) time and jump directly to the slot \u2014 no scanning.\n\n---\n\n## 2. The Hash Function\n\nThe hash function maps an arbitrary key (string, integer, object) to an integer, which is then reduced modulo the table size.\n\n**Requirements of a good hash function:**\n- **Deterministic**: same key \u2192 same hash every time.\n- **Uniform distribution**: keys should spread evenly across buckets to minimize collisions.\n- **Fast to compute**: O(1) or O(length of key).\n- **Avalanche effect**: small changes in input produce large changes in output.\n\n**",
+          "text_len": 1103,
+          "usage": {
+            "prompt_tokens": 32,
+            "total_tokens": 288,
+            "completion_tokens": 256,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "http": 200,
+          "ttft_s": 1.1081659689989465,
+          "wall_s": 33.722576495001704,
+          "decode_s": 32.61441052600276,
+          "tok_s": 7.818629737204481,
+          "delivered_tok_s": 7.5913535265593906,
+          "completion_tokens": 256,
+          "prompt_tokens": 32,
+          "finish_reason": "length",
+          "nan": false,
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array of \"buckets\" (or \"slots\"). Each key-value pair ",
+          "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array of \"buckets\" (or \"slots\"). Each key-value pair is stored at an index computed from the key itself:\n\n```\nindex = hash(key) % capacity\n```\n\nThis lets you jump directly to the location of a value without scanning the whole structure \u2014 the essence of O(1) access.\n\n---\n\n## 2. The Hash Function\n\nThe hash function converts an arbitrary key (string, integer, object) into an integer, which is then mapped to a bucket index.\n\n**Requirements of a good hash function:**\n- **Deterministic** \u2014 same key always produces the same hash.\n- **Uniform distribution** \u2014 keys spread evenly across buckets to minimize collisions.\n- **Fast** \u2014 computing the hash should be O(1) (or O(length of key) for strings).\n- **Avalanche effect** \u2014 small changes in input produce large changes",
+          "text_len": 1114,
+          "usage": {
+            "prompt_tokens": 32,
+            "total_tokens": 288,
+            "completion_tokens": 256,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        }
+      ],
+      "wall_s": 33.72585126999911,
+      "tok_s": 7.819192611531955,
+      "ttft_s": 1.1082272154981183,
+      "decode_s": 32.612062906000574,
+      "completion_tokens": 1024,
+      "aggregate_tok_s": 30.362465629174523,
+      "finish_reason": [
+        "length",
+        "length",
+        "length",
+        "length"
+      ],
+      "nan": false,
+      "spec": {
+        "drafts": 0,
+        "draft_tokens": 0,
+        "accepted": 0,
+        "accept_ratio": null,
+        "accepted_per_step": null,
+        "mean_draft_tokens_per_step": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "concurrency": 4,
+      "parts": [
+        {
+          "http": 200,
+          "ttft_s": 1.32998096600204,
+          "wall_s": 32.23538845599978,
+          "decode_s": 30.905407489997742,
+          "tok_s": 8.250983265065457,
+          "delivered_tok_s": 7.941582597939881,
+          "completion_tokens": 256,
+          "prompt_tokens": 32,
+          "finish_reason": "length",
+          "nan": false,
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array of \"buckets\" (or \"slots\"). Each key-value pair ",
+          "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array of \"buckets\" (or \"slots\"). Each key-value pair is stored at an index computed from the key itself:\n\n```\nindex = hash(key) % capacity\n```\n\nThe two essential operations are:\n\n- **Hash function**: converts an arbitrary key (string, integer, object) into an integer.\n- **Compression**: maps that integer into the range `[0, capacity - 1]`, typically via modulo or bit-masking.\n\nThe goal is to distribute keys uniformly across buckets so that most buckets hold at most one entry.\n\n---\n\n## 2. Step-by-Step: Insertion\n\nSuppose we insert `(\"apple\", 5)` into a map with capacity 16.\n\n1. **Hash the key**: `hash(\"apple\")` \u2192 some large integer, e.g., `0x9E3779B9`.\n2. **Compress",
+          "text_len": 1020,
+          "usage": {
+            "prompt_tokens": 32,
+            "total_tokens": 288,
+            "completion_tokens": 256,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "http": 200,
+          "ttft_s": 0.7314257649995852,
+          "wall_s": 32.02976708999995,
+          "decode_s": 31.298341325000365,
+          "tok_s": 8.147396609682703,
+          "delivered_tok_s": 7.992565143563784,
+          "completion_tokens": 256,
+          "prompt_tokens": 32,
+          "finish_reason": "length",
+          "nan": false,
+          "text_head": "# How a Hash Map Works: A Detailed Explanation\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case O(1) lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Components\n\nA hash map consists of three main parts:\n\n1. **An underlying array** (often calle",
+          "text": "# How a Hash Map Works: A Detailed Explanation\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case O(1) lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Components\n\nA hash map consists of three main parts:\n\n1. **An underlying array** (often called the \"bucket array\" or \"table\") of fixed size `m`.\n2. **A hash function** that converts a key into an integer.\n3. **A collision resolution strategy** for when two keys map to the same array index.\n\nEach slot in the array is called a **bucket**. A bucket may hold a single entry, a linked list of entries, a tree of entries, or nothing at all, depending on the implementation.\n\n---\n\n## 2. The Hash Function\n\nThe hash function `h(key)` transforms an arbitrary key (string, integer, object) into an integer. This integer is then compressed into a valid array index, typically via:\n\n```\nindex = h(key) mod m\n```\n\nA good hash function has three properties:\n\n- **Deterministic**: the same key always produces the same hash",
+          "text_len": 1117,
+          "usage": {
+            "prompt_tokens": 32,
+            "total_tokens": 288,
+            "completion_tokens": 256,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "http": 200,
+          "ttft_s": 1.3298270820014295,
+          "wall_s": 32.23665903100118,
+          "decode_s": 30.906831948999752,
+          "tok_s": 8.25060298709304,
+          "delivered_tok_s": 7.941269588570306,
+          "completion_tokens": 256,
+          "prompt_tokens": 32,
+          "finish_reason": "length",
+          "nan": false,
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array (often called the **bucket array** or **table**",
+          "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case **O(1)** lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array (often called the **bucket array** or **table**) of fixed size `m`. Each slot in the array can hold one or more key-value entries.\n\nThe fundamental idea:\n- Given a **key**, compute an integer **hash code**.\n- Map that hash code to an array index in `[0, m-1]`.\n- Store the entry at that index.\n\nThis lets you find an entry in constant time *without* searching \u2014 you compute where it *should* be.\n\n---\n\n## 2. The Hash Function\n\nThe hash function `h(key)` transforms an arbitrary key (string, integer, object) into an integer. A good hash function has three properties:\n\n1. **Deterministic** \u2014 same key always produces the same hash.\n2. **Uniform distribution** \u2014 keys spread evenly across the table to minimize collisions.\n3. **Fast to",
+          "text_len": 1087,
+          "usage": {
+            "prompt_tokens": 32,
+            "total_tokens": 288,
+            "completion_tokens": 256,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "http": 200,
+          "ttft_s": 1.3292798459988262,
+          "wall_s": 32.235389241999655,
+          "decode_s": 30.90610939600083,
+          "tok_s": 8.2507958776913,
+          "delivered_tok_s": 7.9415824042991945,
+          "completion_tokens": 256,
+          "prompt_tokens": 32,
+          "finish_reason": "length",
+          "nan": false,
+          "text_head": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case O(1) lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array (often called a **bucket array** or **table**) of f",
+          "text": "# How a Hash Map Works: A Complete Guide\n\nA hash map (also called a hash table, dictionary, or associative array) is a data structure that stores key-value pairs and provides average-case O(1) lookup, insertion, and deletion. Here's a thorough walkthrough of how it works internally.\n\n---\n\n## 1. Core Concept\n\nA hash map maintains an internal array (often called a **bucket array** or **table**) of fixed size `m`. Each slot in the array can hold one or more key-value entries. The magic is that instead of searching linearly, we compute *where* a key should live using a **hash function**.\n\nThe two fundamental operations are:\n\n- **`put(key, value)`** \u2014 insert or update\n- **`get(key)`** \u2014 retrieve the value for a key\n\nBoth rely on the same mapping: `index = hash(key) mod m`.\n\n---\n\n## 2. The Hash Function\n\nThe hash function `h(key)` converts an arbitrary key (string, integer, object) into an integer. Requirements:\n\n1. **Deterministic** \u2014 same key always produces the same hash.\n2. **Uniform distribution** \u2014 keys should spread evenly across the array to minimize collisions.\n3. **Fast",
+          "text_len": 1090,
+          "usage": {
+            "prompt_tokens": 32,
+            "total_tokens": 288,
+            "completion_tokens": 256,
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        }
+      ],
+      "wall_s": 32.23810934100038,
+      "tok_s": 8.250699432392171,
+      "ttft_s": 1.3295534640001279,
+      "decode_s": 30.90647067250029,
+      "completion_tokens": 1024,
+      "aggregate_tok_s": 31.763649324735006,
+      "finish_reason": [
+        "length",
+        "length",
+        "length",
+        "length"
+      ],
+      "nan": false,
+      "spec": {
+        "drafts": 0,
+        "draft_tokens": 0,
+        "accepted": 0,
+        "accept_ratio": null,
+        "accepted_per_step": null,
+        "mean_draft_tokens_per_step": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "ts": 1798752546.3115106,
+  "prompt": "hashmap-prose",
+  "thinking": false,
+  "temperature": 0,
+  "concurrency": 4,
+  "note": "decode_ms_per_draft_step is a serving-cycle ratio, not a kernel timing",
+  "warmup": {
+    "tok_s": 21.765377144328255,
+    "ttft_s": 0.5154948070012324,
+    "completion_tokens": 32
+  },
+  "tok_s_median": 8.034946021962064,
+  "tok_s_min": 7.819192611531955,
+  "tok_s_max": 8.250699432392171,
+  "ttft_median_s": 1.218890339749123,
+  "completion_tokens_median": 1024.0,
+  "accept_ratio_median": null,
+  "accepted_per_step_median": null,
+  "mean_draft_tokens_per_step_median": null,
+  "aggregate_tok_s_median": 31.063057476954764,
+  "decode_ms_per_draft_step_median": null,
+  "any_nan": false,
+  "health_code_after": 200,
+  "short_after": {
+    "http": 200,
+    "ttft_s": 0.6768682570000237,
+    "wall_s": 0.9898935849996633,
+    "decode_s": 0.31302532799963956,
+    "tok_s": 22.36240768353435,
+    "delivered_tok_s": 8.08167677943152,
+    "completion_tokens": 8,
+    "prompt_tokens": 32,
+    "finish_reason": "length",
+    "nan": false,
+    "text_head": "# How a Hash Map Works: A",
+    "text": "# How a Hash Map Works: A",
+    "text_len": 25,
+    "usage": {
+      "prompt_tokens": 32,
+      "total_tokens": 40,
+      "completion_tokens": 8,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    }
+  }
+}
