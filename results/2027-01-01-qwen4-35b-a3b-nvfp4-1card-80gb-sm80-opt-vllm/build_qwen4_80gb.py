@@ -8,6 +8,7 @@ import csv
 import json
 import re
 import statistics
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -15,6 +16,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import nbformat
 from nbclient import NotebookClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "vm-140w"))
+import vm_140w
 
 REPO = Path(__file__).resolve().parents[2]
 EXP = "2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm"
@@ -352,6 +356,7 @@ Re-benchmark of the exact pinned **`RadixArk/Qwen4-35B-A3B-NVFP4`** + [`PixelML/
 - **Thien Tran** ([@gau-nernst](https://github.com/gau-nernst)) authored the Triton low-M BF16 GEMM (`vllm-project/vllm#69168`).
 - **Amogh Munikote** ([@amoghmunikote](https://github.com/amoghmunikote)) authored [cmpunlocker](https://github.com/amoghmunikote/cmpunlocker) (`88e39ce67488796b2c6c716fe8f9b4e6e943a55e`); **Cachenetics** ([@cachenetics](https://github.com/cachenetics)) authored `170tune`; **darkmaniac7** ([@darkmaniac7](https://github.com/darkmaniac7)) authored [cmp170hx-8gb-vfi-tools](https://github.com/darkmaniac7/cmp170hx-8gb-vfi-tools).
 """
+    text = text.replace("## Credits\n", vm_140w.section("../..", "##", EXP) + "\n## Credits\n", 1)
     (EXP_DIR / "README.md").write_text(text.strip() + "\n", encoding="utf-8")
     print(f"Wrote {EXP_DIR / 'README.md'}")
 
@@ -376,6 +381,8 @@ def build_notebook(m: dict) -> None:
 | **Best Aggregate (`c=16`)** | **`{d['coding'][16]['aggregate_tok_s_median']:,.1f} tok/s`** coding (`+54.1%` vs 64 GiB `1,050.7`) · **`{d['structured'][16]['aggregate_tok_s_median']:,.1f}`** struct (`1,742.3` steady) · **`{d['prose'][16]['aggregate_tok_s_median']:,.1f}`** prose |
 | **Prefill (`7.6K / 31.3K` tok)** | **`{m['pf_short_med']:,.1f} tok/s`** @ `{m['pf_short_toks']:,}` tok (`+38.9%`) · **`{m['pf_long_med']:,.1f} tok/s`** @ `{m['pf_long_toks']:,}` tok (`+28.1%`) |
 | **TTFT (short / `7.6K` / `31.3K`)** | **`90 ms`** (`c=1`) · **`{m['ttft_short_med']:.2f} s`** (`7.6K`) · **`{m['ttft_long_med']:.2f} s`** (`31.3K`, `{m['ttft_long_rep1']:.2f} s` rep 1) |
+
+**New, 2027-01-02:** the same stack inside a VM at 140 W gives about 204 tok/s code for 1 user and 910 tok/s for 16 users. See "Same stack in a VM" below.
 
 ![Qwen4-35B-A3B-NVFP4 1-card 80 GiB CMP 170HX chart](../assets/charts/{EXP}.png)
 
@@ -500,6 +507,8 @@ for r in pf:
 print("\\n1M-ctx FP8 KV single-card fit receipt:")
 print((RECEIPTS / "fit-1m.txt").read_text().strip())
 """),
+        md(vm_140w.section("..", "##", EXP)),
+        code(vm_140w.REPLAY),
         md(f"""
 ## 3. Reproduce
 
@@ -623,6 +632,7 @@ def main() -> None:
     m = load_metrics()
     write_summary_csv(m)
     render_chart(m)
+    vm_140w.chart(CHARTS)
     write_readme(m)
     build_notebook(m)
 

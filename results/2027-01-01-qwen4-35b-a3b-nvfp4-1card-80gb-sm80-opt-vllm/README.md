@@ -41,6 +41,90 @@ Re-benchmark of the exact pinned **`RadixArk/Qwen4-35B-A3B-NVFP4`** + [`PixelML/
   - VFI `80 GiB` + SM/PCIe unlock per `darkmaniac7/cmp170hx-8gb-vfi-tools` + HBM `NDIV=64` (`1,728 MHz`) via `cachenetics/170tune@5eb4775063b6cc055607ee5affecd210b13f0156`. Driver base: `PixelML/cmpunlocker@6ca4da72f078553d37089ee741cd128aa7804504`. The host also ran local driver patches that this pin does not contain (PCIe Gen3, post-GSP memory clock, 80 GB geometry), and the `cmp170hx-8gb-vfi-tools` commit was not recorded, so the driver build is not yet reproducible from these pins alone
 - **Launch & benchmark scripts:** [`harness/run-qwen4-nvfp4-80gb.sh`](harness/run-qwen4-nvfp4-80gb.sh) and [`harness/bench_1card.py`](harness/bench_1card.py)
 
+## Same stack in a VM: 140 W, PCIe Gen1 (measured 2027-01-02)
+
+**One 80 GB card passed through to a VM serves Qwen4 at about 204 tok/s for 1 user (code) and 910 tok/s for 16 users.** The image, engine patch and model are the same as above. The driver runs in the guest, so the host needs no NVIDIA driver and no BAR1 change.
+
+![Qwen4 in a VM at 140 W](../../assets/charts/2027-01-02-qwen4-35b-a3b-nvfp4-1card-80gb-vm-140w.png)
+
+| Check | Result | Runs |
+|---|---:|---|
+| Code, 1 user | 205 and 203 tok/s | 2, after 1 warm-up |
+| Story, 1 user | 143 and 146 tok/s | 2, after 1 warm-up |
+| Code + story, 16 users | 910 tok/s total | 1 burst, up to 500 tokens each |
+| Story, 16 users, 62 s | 791 tok/s total | 1 |
+| 37,598-token prompt | correct value found, 4.6 s for the whole request | 1 |
+| KV cache at 262,144 context | 1,130,621 tokens (4.31x), `--gpu-memory-utilization 0.93` | |
+| Card memory test | 78.25 GiB, 2 rounds, 0 bad words | |
+| Host to card copy | 3.29 GB/s in, 3.35 GB/s out | |
+| Highest values | 76 °C core, 84 °C memory, 151.8 W, 75,986 MiB | 18 samples |
+| Card errors | 0 Xid, 0 driver assertions | |
+
+**Do not compare these speeds directly with the 180 W table.** This client divides output tokens by the whole request time, prompt included. The 180 W harness does not count the time to first token, and its prompts are different.
+
+- **Measured:** with 16 users the GPU clock fell to 555-675 MHz. The maximum is 1,410 MHz. **Inferred:** the 140 W limit sets the speed here, not the slow PCIe link.
+- **Memory reached 84 °C after 62 s and was still close to its peak.** The repository stop limit is 85 °C. Longer full load needs more airflow. Not tested.
+- **Image input:** the first answer named both shapes but left out the text that we asked for. A second test read the text correctly. That is 1 image, 2 tests, not a quality score.
+
+### Why the stock patch fails in a VM
+
+The [published 80 GB driver patch](../../results/2027-01-01-deepseek-v4.1-flash-1214-monaizi-4card-80gb-p2p/driver/cmp170hx-615.71.09-80gb-bar1-p2p.patch) always sets the card's BAR1 reset size to 64 GB or more. A VM normally sees a 64 MB BAR1. After the driver resets the card, the card answers on 64 GB of addresses and covers its own BAR3. The driver's BAR2 self-test then reads `0xffffffff` and the start fails.
+
+[`0001-cmp-small-bar1-passthrough.patch`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w/driver/0001-cmp-small-bar1-passthrough.patch) keeps the stock size when BAR1 is smaller than 64 GB. The next load passed. P2P between cards needs the large BAR1, so this route has no P2P.
+
+**WARNING: if the driver start fails in the guest, do not run `rmmod`. Shut the VM down cleanly.** In our failed try, `rmmod` crashed the guest kernel. That card then kept a write-protected boot register and will probably need a power cycle. The host was not affected.
+
+### Pins for this run
+
+| Input | Pin |
+|---|---|
+| Image, engine patch, model | Same as the 180 W run |
+| Server arguments | [`harness/serve-args.txt`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w/harness/serve-args.txt) |
+| Driver source | NVIDIA open kernel modules `615.71.09`, archive sha256 `caf48cda7d5fe7374d1d24ca4a90efb4dc783eefabfad5fa4b64fdc24213b62a`, built with [`driver/build-guest.sh`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w/driver/build-guest.sh) |
+| Driver patch 1 | `cmp170hx-615.71.09-80gb-bar1-p2p.patch`, sha256 `c5995c7e80e3458b86d64bff66a31f46d7b0ed52f07b588dcbd4fa7938039215`, GPL-2.0 |
+| Driver patch 2 | `0001-cmp-small-bar1-passthrough.patch`, sha256 `41d24933ab63ac5b36aa34a7b784b905b4dcb9a7601fb003ec16ab534a7af352`, GPL-2.0 |
+| Driver user space | `NVIDIA-Linux-x86_64-615.71.09.run`, sha256 `cdceed22bbeb61248d1a6deabc2596673e3a6501698ee71ac8d2fdc28f3b70fe` |
+| Guest | Ubuntu 24.04, kernel `6.8.0-155-generic`, gcc 13.3.0, 8 vCPU, 32 GB RAM, `q35`, SeaBIOS |
+| Host | Linux `7.0.2-6-pve`, QEMU `11.0.0`, card on `vfio-pci`, `pcie=1` |
+| Card | 80 GB unlock, 126 SMs, vBIOS `92.00.67.00.01`, 1,728 MHz memory, PCIe Gen1 x16, 140 W |
+| Card check image | `docker.io/pytorch/pytorch@sha256:bfbb4a2b4fdba0fefdb428ea737e626d61bb3daf74a16e1ff935bdb03aa7c3f0` |
+
+### Reproduce in a VM
+
+Needs one card with the 80 GB unlock, alone in its IOMMU group, and forced airflow. Run these steps in the guest:
+
+```bash
+# from the root of this repository
+V=$PWD/results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w
+mkdir -p ~/drv && cd ~/drv && bash $V/driver/build-guest.sh
+K=$(uname -r); O=$PWD/open-gpu-kernel-modules-615.71.09/kernel-open
+
+# user space only, no kernel modules from the installer
+curl -LO --fail https://us.download.nvidia.com/XFree86/Linux-x86_64/615.71.09/NVIDIA-Linux-x86_64-615.71.09.run
+echo "cdceed22bbeb61248d1a6deabc2596673e3a6501698ee71ac8d2fdc28f3b70fe  NVIDIA-Linux-x86_64-615.71.09.run" | sha256sum -c
+sudo sh NVIDIA-Linux-x86_64-615.71.09.run --silent --no-kernel-modules --no-x-check --no-nouveau-check --no-opengl-files --no-questions --ui=none
+
+# one start attempt only, no automatic load at boot
+sudo install -D -m644 -t /lib/modules/$K/updates/cmp $O/nvidia.ko $O/nvidia-uvm.ko $O/nvidia-modeset.ko $O/nvidia-drm.ko
+echo 'options nvidia NVreg_RegistryDwords="RmGspBootRetryAttempts=1"' | sudo tee /etc/modprobe.d/cmp-nvidia.conf
+echo 'install nvidia /bin/false' | sudo tee /etc/modprobe.d/zz-cmp-hold.conf
+sudo depmod $K
+
+sudo modprobe --ignore-install nvidia && sudo modprobe nvidia_uvm
+sudo dmesg | grep "CMP BAR1"          # must say: small window, stock size kept
+sudo nvidia-smi -pm 1 && sudo nvidia-smi -pl 140
+```
+
+Then start the server with the launch script of the 180 W run and `MEM_UTIL=0.93`. The raw arguments of this run are in `harness/serve-args.txt`.
+
+### Limits of this run
+
+- One card, one evening, about 3 minutes of load. No GSM8K, no video input, no 1M context.
+- The word in the test image was our host name. It is masked in the receipt and changed in the published client.
+- We checked that patch 1 + patch 2 on the stock archive give the same source as the build that ran: 3,914 files, 0 differences. `build-guest.sh` itself did not run. Our guest build used a core object that was built before from the same source.
+- Not tested: driver load at guest boot, a clean guest restart with this driver, several VMs under load together.
+- **Missing pin:** the `cmp170hx-8gb-vfi-tools` commit used for the 80 GB card unlock was not recorded.
+
 ## Credits
 
 - **Qwen Team** ([@QwenLM](https://github.com/QwenLM)) authored [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (Apache-2.0).

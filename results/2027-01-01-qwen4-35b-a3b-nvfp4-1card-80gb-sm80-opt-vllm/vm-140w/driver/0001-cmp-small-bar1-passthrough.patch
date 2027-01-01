@@ -1,0 +1,23 @@
+--- a/kernel-open/nvidia/nv-pci.c
++++ b/kernel-open/nvidia/nv-pci.c
+@@ -512,6 +512,20 @@
+         "NVRM: CMP BAR1: before CYA=0x%08x CFG=0x%08x CAP=0x%08x\n",
+         cya, cfg, cap);
+ 
++    /*
++     * Passthrough guest, or host without a large-BAR layout: BAR1 cannot grow.
++     * Keep the stock reset-time size. Otherwise the next GPU reset selects
++     * 64 GB, and BAR1 then decodes over BAR3 (BAR2 self-test reads garbage).
++     */
++    if (pci_resource_len(pci_dev, NV_GPU_BAR1) < (64ULL << 30))
++    {
++        nv_printf(NV_DBG_ERRORS,
++            "NVRM: CMP BAR1: small window, stock size kept, CYA=0x%08x CFG=0x%08x CAP=0x%08x\n",
++            readl(pcfg + 0x724), readl(pcfg + 0xDCC), readl(pcfg + 0xBBC));
++        iounmap(pcfg);
++        return;
++    }
++
+     {
+         u32 target_dcc = (pci_resource_len(pci_dev, NV_GPU_BAR1) >= (128ULL << 30))
+                              ? 0x8000000BU : 0x8000000AU;
