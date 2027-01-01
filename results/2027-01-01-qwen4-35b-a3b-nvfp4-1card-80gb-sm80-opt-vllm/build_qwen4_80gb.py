@@ -341,7 +341,7 @@ Re-benchmark of the exact pinned **`RadixArk/Qwen4-35B-A3B-NVFP4`** + [`PixelML/
 - **Hardware & driver:** 1× VFI-unlocked NVIDIA CMP 170HX (`81,920 MiB` HBM2e, `sm_80`, `126` SMs, `1,728 MHz` active HBM2e / `NDIV=64`, `1,410 MHz` max SM, `PCIe Gen3 ×16`, `180 W` cap), NVIDIA Driver `615.71.09`, Linux kernel `7.0.2-6-pve`
 - **Host setup commands:**
   - `nvidia-smi -pm 1 && nvidia-smi -pl 180`
-  - VFI `80 GiB` + SM/PCIe unlock per `darkmaniac7/cmp170hx-8gb-vfi-tools` + HBM `NDIV=64` (`1,728 MHz`) via `cachenetics/170tune` / `PixelML/cmpunlocker@6ca4da72f078553d37089ee741cd128aa7804504`
+  - VFI `80 GiB` + SM/PCIe unlock per `darkmaniac7/cmp170hx-8gb-vfi-tools` + HBM `NDIV=64` (`1,728 MHz`) via `cachenetics/170tune@5eb4775063b6cc055607ee5affecd210b13f0156`. Driver base: `PixelML/cmpunlocker@6ca4da72f078553d37089ee741cd128aa7804504`. The host also ran local driver patches that this pin does not contain (PCIe Gen3, post-GSP memory clock, 80 GB geometry), and the `cmp170hx-8gb-vfi-tools` commit was not recorded, so the driver build is not yet reproducible from these pins alone
 - **Launch & benchmark scripts:** [`harness/run-qwen4-nvfp4-80gb.sh`](harness/run-qwen4-nvfp4-80gb.sh) and [`harness/bench_1card.py`](harness/bench_1card.py)
 
 ## Credits
