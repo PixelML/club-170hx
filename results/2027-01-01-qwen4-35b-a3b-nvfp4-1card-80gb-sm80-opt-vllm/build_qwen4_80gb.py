@@ -382,7 +382,7 @@ def build_notebook(m: dict) -> None:
 | **Prefill (`7.6K / 31.3K` tok)** | **`{m['pf_short_med']:,.1f} tok/s`** @ `{m['pf_short_toks']:,}` tok (`+38.9%`) · **`{m['pf_long_med']:,.1f} tok/s`** @ `{m['pf_long_toks']:,}` tok (`+28.1%`) |
 | **TTFT (short / `7.6K` / `31.3K`)** | **`90 ms`** (`c=1`) · **`{m['ttft_short_med']:.2f} s`** (`7.6K`) · **`{m['ttft_long_med']:.2f} s`** (`31.3K`, `{m['ttft_long_rep1']:.2f} s` rep 1) |
 
-**New, 2027-01-02:** the same stack inside a VM at 140 W gives about 204 tok/s code for 1 user and 910 tok/s for 16 users. See "Same stack in a VM" below.
+**New, 2027-01-02:** the same stack in VMs at 140 W, one card and four cards at once. See "Same stack in VMs" below.
 
 ![Qwen4-35B-A3B-NVFP4 1-card 80 GiB CMP 170HX chart](../assets/charts/{EXP}.png)
 

@@ -1,0 +1,7 @@
+# One line per card: active SMs, copy in / out, fp16 matmul, memory test. Torch 2.11.0+cu130 on card A, 2.14.0+cu132 on B, C, D.
+card A  126 SMs  3.32 / 3.38 GB/s  123.5 TFLOPS  memory 78.25 GiB, 2 rounds, bad words 0
+card B  126 SMs  3.29 / 3.35 GB/s  132.8 TFLOPS  memory 78.25 GiB, 2 rounds, bad words 0
+card C  112 SMs  3.28 / 3.34 GB/s  128.7 TFLOPS  memory 78.25 GiB, 2 rounds, bad words 0
+card D  110 SMs  3.29 / 3.35 GB/s  123.8 TFLOPS  memory 78.25 GiB, 2 rounds, bad words 0
+# Card D, first memory test run: out of memory in the compare step (our test filled the card completely). Passed after we left 256 MiB free.
+# After the 4-card load and the benchmarks: 0 Xid, 0 assertions in all three guests.

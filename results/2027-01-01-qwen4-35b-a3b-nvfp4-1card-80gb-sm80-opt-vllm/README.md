@@ -41,30 +41,58 @@ Re-benchmark of the exact pinned **`RadixArk/Qwen4-35B-A3B-NVFP4`** + [`PixelML/
   - VFI `80 GiB` + SM/PCIe unlock per `darkmaniac7/cmp170hx-8gb-vfi-tools` + HBM `NDIV=64` (`1,728 MHz`) via `cachenetics/170tune@5eb4775063b6cc055607ee5affecd210b13f0156`. Driver base: `PixelML/cmpunlocker@6ca4da72f078553d37089ee741cd128aa7804504`. The host also ran local driver patches that this pin does not contain (PCIe Gen3, post-GSP memory clock, 80 GB geometry), and the `cmp170hx-8gb-vfi-tools` commit was not recorded, so the driver build is not yet reproducible from these pins alone
 - **Launch & benchmark scripts:** [`harness/run-qwen4-nvfp4-80gb.sh`](harness/run-qwen4-nvfp4-80gb.sh) and [`harness/bench_1card.py`](harness/bench_1card.py)
 
-## Same stack in a VM: 140 W, PCIe Gen1 (measured 2027-01-02)
+## Same stack in VMs: 140 W, PCIe Gen1, up to 4 cards (measured 2027-01-02)
 
-**One 80 GB card passed through to a VM serves Qwen4 at about 204 tok/s for 1 user (code) and 910 tok/s for 16 users.** The image, engine patch and model are the same as above. The driver runs in the guest, so the host needs no NVIDIA driver and no BAR1 change.
+**One 80 GB card in a VM gives 209 tok/s code for 1 user and 1,199 tok/s for 16 users at 140 W. Four cards at once, each with its own copy, hold 3,516 tok/s for 3 minutes.** The image, engine patch and model are the same as above. The driver runs in the guest, so the host needs no NVIDIA driver and no BAR1 change.
 
-![Qwen4 in a VM at 140 W](../../assets/charts/2027-01-02-qwen4-35b-a3b-nvfp4-1card-80gb-vm-140w.png)
+![Qwen4 in VMs at 140 W](../../assets/charts/2027-01-02-qwen4-35b-a3b-nvfp4-1card-80gb-vm-140w.png)
 
-| Check | Result | Runs |
-|---|---:|---|
-| Code, 1 user | 205 and 203 tok/s | 2, after 1 warm-up |
-| Story, 1 user | 143 and 146 tok/s | 2, after 1 warm-up |
-| Code + story, 16 users | 910 tok/s total | 1 burst, up to 500 tokens each |
-| Story, 16 users, 62 s | 791 tok/s total | 1 |
-| 37,598-token prompt | correct value found, 4.6 s for the whole request | 1 |
-| KV cache at 262,144 context | 1,130,621 tokens (4.31x), `--gpu-memory-utilization 0.93` | |
-| Card memory test | 78.25 GiB, 2 rounds, 0 bad words | |
-| Host to card copy | 3.29 GB/s in, 3.35 GB/s out | |
-| Highest values | 76 °C core, 84 °C memory, 151.8 W, 75,986 MiB | 18 samples |
-| Card errors | 0 Xid, 0 driver assertions | |
+### 140 W in a VM against 180 W on the host
 
-**Do not compare these speeds directly with the 180 W table.** This client divides output tokens by the whole request time, prompt included. The 180 W harness does not count the time to first token, and its prompts are different.
+Same script, same prompts ([`bench_1card.py`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/harness/bench_1card.py)). One card loaded, the other cards idle. All values are tok/s, median of 3 runs for 1 user and 2 runs for 16 users; prefill is the mean of 2.
 
-- **Measured:** with 16 users the GPU clock fell to 555-675 MHz. The maximum is 1,410 MHz. **Inferred:** the 140 W limit sets the speed here, not the slow PCIe link.
-- **Memory reached 84 °C after 62 s and was still close to its peak.** The repository stop limit is 85 °C. Longer full load needs more airflow. Not tested.
-- **Image input:** the first answer named both shapes but left out the text that we asked for. A second test read the text correctly. That is 1 image, 2 tests, not a quality score.
+| Test | 180 W, host, Gen3 | 140 W, VM, Gen1 | Change |
+|---|---:|---:|---:|
+| JSON, 1 user | 248 | **224** | -10% |
+| Code, 1 user | 237 | **209** | -12% |
+| Prose, 1 user | 189 | **167** | -12% |
+| JSON, 16 users | 1,397 | **1,295** | -7% |
+| Code, 16 users | 1,619 | **1,199** | -26% |
+| Prose, 16 users | 1,380 | **1,009** | -27% |
+| Prefill, 7,645 tokens | 12,819 | **9,013** | -30% |
+| Prefill, 31,344 tokens | 11,608 | **8,174** | -30% |
+
+The 180 W JSON value for 16 users includes one slow warm-up run (1,053 and 1,742 tok/s), so the real gap there is larger than the table shows. The two runs differ in more than power: PCIe link, VM, physical card, and `--gpu-memory-utilization` (0.95 and 0.93). **Inferred:** most of the loss at 16 users comes from the power limit, because the GPU clock drops far below its 1,410 MHz maximum under load.
+
+### All four cards
+
+| Card | SMs | Code, 1 user | Code, 16 users | Prefill, long | Answers, image | 4 cards at once, 16 users each | Peak core / memory |
+|---|---:|---:|---:|---:|---|---:|---:|
+| A | 126 | 209 | 1,199 | 8,174 | 5/5, pass | 855 | 76 / 84 °C |
+| B | 126 | 213 | 1,300 | 8,937 | 5/5, pass | 916 | 72 / 80 °C |
+| C | 112 | not run | not run | not run | 3/3 in the load test | 874 | 76 / 79 °C |
+| D | 110 | 215 | 1,267 | 8,691 | 5/5, pass | 871 | 67 / 75 °C |
+
+- Columns 3 to 6 are the script above, one card at a time. Card C was in use by another test, so this script did not run on it. The last two columns are [`harness/load_cards.py`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w/harness/load_cards.py): code + story prompts, 16 users per card, about 175 s, whole-request timing. Do not compare the two groups.
+- All 4 cards passed a memory test: 78.25 GiB, 2 rounds, 0 bad words. 0 Xid and 0 driver assertions in all guests.
+- Cards B and D share one VM. Cards A and C have one VM each. There is no P2P, and each card runs its own copy of the model.
+- **Heat:** card A reached 84 °C memory, 1 °C under the repository stop limit, with the chassis fans at 100%. The curve was flat in the last minute. Longer load is not tested.
+
+### First quick test, card A
+
+This client counts the whole request time, prompt included.
+
+| Check | Result |
+|---|---:|
+| Code, 1 user | 205 and 203 tok/s |
+| Story, 1 user | 143 and 146 tok/s |
+| Code + story, 16 users, 1 burst | 910 tok/s |
+| Story, 16 users, 62 s | 791 tok/s |
+| 37,598-token prompt | correct value found, 4.6 s for the whole request |
+| KV cache at 262,144 context | 1,130,621 tokens (4.31x) |
+| Host to card copy | 3.29 GB/s in, 3.35 GB/s out |
+
+Image input: the first answer in this test left out the text that we asked for. All later image checks passed on all four cards.
 
 ### Why the stock patch fails in a VM
 
@@ -72,7 +100,7 @@ The [published 80 GB driver patch](../../results/2027-01-01-deepseek-v4.1-flash-
 
 [`0001-cmp-small-bar1-passthrough.patch`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w/driver/0001-cmp-small-bar1-passthrough.patch) keeps the stock size when BAR1 is smaller than 64 GB. The next load passed. P2P between cards needs the large BAR1, so this route has no P2P.
 
-**WARNING: if the driver start fails in the guest, do not run `rmmod`. Shut the VM down cleanly.** In our failed try, `rmmod` crashed the guest kernel. That card then kept a write-protected boot register and will probably need a power cycle. The host was not affected.
+**WARNING: if the driver start fails in the guest, do not run `rmmod`. Shut the VM down cleanly.** In our failed try, `rmmod` crashed the guest kernel. That card then kept a write-protected boot register. A full power cycle of the host cleared it, and the card (card D) passed every test after that. The host did not crash. A clean VM shutdown with the driver loaded did not lock any card (3 of 3).
 
 ### Pins for this run
 
@@ -84,9 +112,9 @@ The [published 80 GB driver patch](../../results/2027-01-01-deepseek-v4.1-flash-
 | Driver patch 1 | `cmp170hx-615.71.09-80gb-bar1-p2p.patch`, sha256 `c5995c7e80e3458b86d64bff66a31f46d7b0ed52f07b588dcbd4fa7938039215`, GPL-2.0 |
 | Driver patch 2 | `0001-cmp-small-bar1-passthrough.patch`, sha256 `41d24933ab63ac5b36aa34a7b784b905b4dcb9a7601fb003ec16ab534a7af352`, GPL-2.0 |
 | Driver user space | `NVIDIA-Linux-x86_64-615.71.09.run`, sha256 `cdceed22bbeb61248d1a6deabc2596673e3a6501698ee71ac8d2fdc28f3b70fe` |
-| Guest | Ubuntu 24.04, kernel `6.8.0-155-generic`, gcc 13.3.0, 8 vCPU, 32 GB RAM, `q35`, SeaBIOS |
+| Guest | Ubuntu 24.04, kernel `6.8.0-155-generic`, gcc 13.3.0, `q35`, SeaBIOS. Benchmark: 24 GB RAM per one-card VM, 40 GB for the two-card VM. Quick test: 8 vCPU, 32 GB |
 | Host | Linux `7.0.2-6-pve`, QEMU `11.0.0`, card on `vfio-pci`, `pcie=1` |
-| Card | 80 GB unlock, 126 SMs, vBIOS `92.00.67.00.01`, 1,728 MHz memory, PCIe Gen1 x16, 140 W |
+| Cards | 80 GB unlock, 126 / 126 / 112 / 110 SMs, vBIOS `92.00.67.00.01` (card D: `92.00.6D.00.0A`), 1,728 MHz memory, PCIe Gen1 x16, 140 W |
 | Card check image | `docker.io/pytorch/pytorch@sha256:bfbb4a2b4fdba0fefdb428ea737e626d61bb3daf74a16e1ff935bdb03aa7c3f0` |
 
 ### Reproduce in a VM
@@ -119,10 +147,11 @@ Then start the server with the launch script of the 180 W run and `MEM_UTIL=0.93
 
 ### Limits of this run
 
-- One card, one evening, about 3 minutes of load. No GSM8K, no video input, no 1M context.
+- One night. The longest load was about 3 minutes. No GSM8K, no video input, no 1M context.
 - The word in the test image was our host name. It is masked in the receipt and changed in the published client.
 - We checked that patch 1 + patch 2 on the stock archive give the same source as the build that ran: 3,914 files, 0 differences. `build-guest.sh` itself did not run. Our guest build used a core object that was built before from the same source.
-- Not tested: driver load at guest boot, a clean guest restart with this driver, several VMs under load together.
+- The benchmark script has no API key option. We added the key with [`harness/run_bench_with_key.py`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w/harness/run_bench_with_key.py) and did not change the script.
+- Not tested: automatic driver load at guest boot. After each guest start, load the driver by hand.
 - **Missing pin:** the `cmp170hx-8gb-vfi-tools` commit used for the 80 GB card unlock was not recorded.
 
 ## Credits
