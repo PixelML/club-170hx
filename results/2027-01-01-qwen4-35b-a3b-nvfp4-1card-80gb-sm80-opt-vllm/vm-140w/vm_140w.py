@@ -108,7 +108,7 @@ The 180 W JSON value for 16 users includes one slow warm-up run (1,053 and 1,742
 |---|---:|---:|---:|---:|---|---:|---:|
 {per}
 
-- Columns 3 to 6 are the script above, one card at a time. Card C was in use by another test, so this script did not run on it. The last two columns are [`harness/load_cards.py`]({d}/harness/load_cards.py): code + story prompts, 16 users per card, about 175 s, whole-request timing. Do not compare the two groups.
+- Columns 3 to 6 are the script above, one card at a time. Card C ran later the same morning, with the server image limit at 32 in place of 4. The last two columns are [`harness/load_cards.py`]({d}/harness/load_cards.py): code + story prompts, 16 users per card, about 175 s, whole-request timing. Do not compare the two groups.
 - All 4 cards passed a memory test: 78.25 GiB, 2 rounds, 0 bad words. 0 Xid and 0 driver assertions in all guests.
 - Cards B and D share one VM. Cards A and C have one VM each. There is no P2P, and each card runs its own copy of the model.
 - **Heat:** card A reached 84 °C memory, 1 °C under the repository stop limit, with the chassis fans at 100%. The curve was flat in the last minute. Longer load is not tested.
@@ -200,7 +200,7 @@ print("quick test samples", len(vm), "| max core", max(int(r["core_c"]) for r in
       "C | max power", max(float(r["power_w"]) for r in vm), "W | min SM clock", min(int(r["sm_mhz"]) for r in vm), "MHz")
 for c in "abcd":
     print(f"card {c}, 4 cards at once:", [l for l in (VM / "four-cards" / f"card-{c}.txt").read_text().splitlines() if l.startswith("LOAD")][0])
-for c in "abd":
+for c in "abcd":
     d = RESULTS_DIR / "vm-140w" / "bench" / f"card-{c}"
     g = lambda n, k: json.loads((d / n).read_text())[k]
     print(f"card {c}, 140 W:", {w: [round(g(f"decode-{w}-c1.json", "tok_s_median"), 1), round(g(f"decode-{w}-c16.json", "aggregate_tok_s_median"), 1)] for w in ("structured", "coding", "prose")})
