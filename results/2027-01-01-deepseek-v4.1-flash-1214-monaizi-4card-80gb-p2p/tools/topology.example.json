@@ -1,0 +1,11 @@
+{
+  "_comment": "Fill in from `lspci -tv` and /proc/iomem. Each card needs a 128 GiB-aligned bar1 and a 32 MiB-aligned bar3, all inside one free 64-bit root-bus window. bridges: every upstream port and the cards below it. disjoint: bridge pairs whose windows must not overlap.",
+  "cards": {
+    "<card0>": {"port": "<port0>", "bar1": "<0x...>", "bar3": "<0x...>"},
+    "<card1>": {"port": "<port1>", "bar1": "<0x...>", "bar3": "<0x...>"},
+    "<card2>": {"port": "<port2>", "bar1": "<0x...>", "bar3": "<0x...>"},
+    "<card3>": {"port": "<port3>", "bar1": "<0x...>", "bar3": "<0x...>"}
+  },
+  "bridges": {"<switch-a-upstream>": ["<card0>", "<card1>"], "<switch-b-upstream>": ["<card2>", "<card3>"]},
+  "disjoint": [["<port0>", "<port1>"], ["<port2>", "<port3>"]]
+}
