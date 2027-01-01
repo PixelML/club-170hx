@@ -70,10 +70,10 @@ The 180 W JSON value for 16 users includes one slow warm-up run (1,053 and 1,742
 |---|---:|---:|---:|---:|---|---:|---:|
 | A | 126 | 209 | 1,199 | 8,174 | 5/5, pass | 855 | 76 / 84 °C |
 | B | 126 | 213 | 1,300 | 8,937 | 5/5, pass | 916 | 72 / 80 °C |
-| C | 112 | not run | not run | not run | 3/3 in the load test | 874 | 76 / 79 °C |
+| C | 112 | 212 | 1,240 | 8,521 | 5/5, pass | 874 | 76 / 79 °C |
 | D | 110 | 215 | 1,267 | 8,691 | 5/5, pass | 871 | 67 / 75 °C |
 
-- Columns 3 to 6 are the script above, one card at a time. Card C was in use by another test, so this script did not run on it. The last two columns are [`harness/load_cards.py`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w/harness/load_cards.py): code + story prompts, 16 users per card, about 175 s, whole-request timing. Do not compare the two groups.
+- Columns 3 to 6 are the script above, one card at a time. Card C ran later the same morning, with the server image limit at 32 in place of 4. The last two columns are [`harness/load_cards.py`](../../results/2027-01-01-qwen4-35b-a3b-nvfp4-1card-80gb-sm80-opt-vllm/vm-140w/harness/load_cards.py): code + story prompts, 16 users per card, about 175 s, whole-request timing. Do not compare the two groups.
 - All 4 cards passed a memory test: 78.25 GiB, 2 rounds, 0 bad words. 0 Xid and 0 driver assertions in all guests.
 - Cards B and D share one VM. Cards A and C have one VM each. There is no P2P, and each card runs its own copy of the model.
 - **Heat:** card A reached 84 °C memory, 1 °C under the repository stop limit, with the chassis fans at 100%. The curve was flat in the last minute. Longer load is not tested.
